@@ -1,0 +1,222 @@
+<?php
+
+use App\Models\programs;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+new class extends Component
+{
+    use WithPagination;
+
+    public function render()
+    {
+        return $this->view([
+            'programs' => programs::latest()->paginate(10),
+        ])
+            ->layout('layouts::app')
+            ->title('Posts List');
+    }
+    public function delete($id)
+    {
+        $post = programs::findOrFail($id);
+
+        $post->delete();
+
+        session()->flash('message', 'Post deleted successfully.');
+    }
+};
+?>
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    {{-- SUCCESS MESSAGE --}}
+    @if(session()->has('message'))
+    <div
+        class="mb-6 flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-700 shadow-sm">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5 shrink-0"
+            fill="currentColor"
+            viewBox="0 0 16 16">
+
+            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+        </svg>
+
+        <span>{{ session('message') }}</span>
+    </div>
+    @endif
+
+    {{-- HEADER --}}
+    <div class="mb-6 flex items-center justify-between">
+
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">
+                Coaching Programs
+            </h1>
+
+            <p class="mt-1 text-sm text-gray-500">
+                Manage and organize content
+            </p>
+        </div>
+
+        <a href="/create"
+            wire:navigate
+            class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="currentColor"
+                viewBox="0 0 16 16">
+
+                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4" />
+            </svg>
+
+            New Program
+        </a>
+
+    </div>
+
+    {{-- TABLE CARD --}}
+    <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+
+        <div class="overflow-x-auto">
+
+            <table class="min-w-full divide-y divide-gray-200">
+
+                <thead class="bg-gray-50">
+
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            Title
+                        </th>
+
+                        <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            Content
+                        </th>
+
+                        <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            Status
+                        </th>
+
+                        <th class="px-6 py-4 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
+                            Actions
+                        </th>
+                    </tr>
+
+                </thead>
+
+                <tbody class="divide-y divide-gray-100 bg-white">
+
+                    @forelse ($programs as $program)
+
+                    <tr class="hover:bg-gray-50 transition">
+
+                        {{-- TITLE --}}
+                        <td class="px-6 py-4">
+                            <p class="font-semibold text-gray-900">
+                                {{ $program->title }}
+                            </p>
+                        </td>
+
+                        {{-- CONTENT --}}
+                        <td class="px-6 py-4">
+                            <p class="text-sm text-gray-500">
+                                {{ Str::limit($program->content, 50) }}
+                            </p>
+                        </td>
+
+                        {{-- STATUS --}}
+                        <td class="px-6 py-4">
+
+                            @if($program->status == 1)
+
+                            <span
+                                class="inline-flex rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-700">
+                                Draft
+                            </span>
+
+                            @else
+
+                            <span
+                                class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
+                                Published
+                            </span>
+
+                            @endif
+
+                        </td>
+
+                        {{-- ACTIONS --}}
+                        <td class="px-6 py-4 text-right">
+
+                            <div class="flex justify-end gap-2">
+
+                                <a href="/edit/{{ $program->id }}"
+                                    wire:navigate
+                                    class="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100">
+
+                                    Edit
+                                </a>
+
+                                <button
+                                    wire:click="delete({{ $program->id }})"
+                                    onclick="confirm('Are you sure?') || event.stopImmediatePropagation()"
+                                    class="rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-600">
+
+                                    Delete
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    @empty
+
+                    <tr>
+
+                        <td colspan="4" class="px-6 py-16 text-center">
+
+                            <div class="flex flex-col items-center">
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                    class="mb-4 h-12 w-12 text-gray-300"
+                                    fill="currentColor"
+                                    viewBox="0 0 16 16">
+
+                                    <path d="M4 0h5.293A1 1 0 0 1 10 .293L13.707 4a1 1 0 0 1 .293.707V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2" />
+                                </svg>
+
+                                <p class="text-gray-500">
+                                    No programs found
+                                </p>
+
+                                <a href="/create"
+                                    wire:navigate
+                                    class="mt-4 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+
+                                    Create your first program
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    {{-- PAGINATION --}}
+    <div class="mt-6">
+        {{ $programs->links() }}
+    </div>
+
+</div>
